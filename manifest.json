@@ -1,21 +1,21 @@
 {
   "name": "Foot Mantra – Area Manager Audit",
   "short_name": "FM Audit",
-  "description": "Monthly shop inspection checklist with issue photo capture and shareable owner reports for Foot Mantra.",
+  "description": "Secure monthly branch inspection checklist with issue photo capture and encrypted owner reports for Foot Mantra Chennai.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#F7F4EE",
-  "theme_color": "#1E4D40",
+  "background_color": "#FDFBF7",
+  "theme_color": "#2E2A39",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%231E4D40'/%3E%3Cpath d='M96 36c-20 0-36 16-36 36 0 28 36 74 36 74s36-46 36-74c0-20-16-36-36-36z' fill='none' stroke='%23E9D8B8' stroke-width='9' stroke-linejoin='round'/%3E%3Cpath d='M80 73l11 11 22-24' fill='none' stroke='%23E9D8B8' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
-      "sizes": "192x192",
-      "type": "image/svg+xml"
+      "src": "assets/favicon.png",
+      "sizes": "40x40",
+      "type": "image/png"
     },
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='108' fill='%231E4D40'/%3E%3Cpath d='M256 96c-54 0-96 42-96 96 0 74 96 196 96 196s96-122 96-196c0-54-42-96-96-96z' fill='none' stroke='%23E9D8B8' stroke-width='24' stroke-linejoin='round'/%3E%3Cpath d='M214 196l30 30 58-64' fill='none' stroke='%23E9D8B8' stroke-width='24' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
-      "sizes": "512x512",
-      "type": "image/svg+xml"
+      "src": "assets/foot-mantra-logo.png",
+      "sizes": "400x267",
+      "type": "image/png"
     }
   ]
 }

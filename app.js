@@ -17,7 +17,9 @@
     settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
     chevronDown: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>',
     shop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
-    clip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>'
+    clip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
+    lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+    shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>'
   };
 
   const state = {
@@ -25,7 +27,9 @@
     selectedMonth: getCurrentMonth(),
     shops: [],
     audits: [],
-    settings: { auditorName: 'Area Manager', targetShops: DEFAULT_TARGET_SHOPS },
+    settings: { auditorName: 'Area Manager', targetShops: DEFAULT_TARGET_SHOPS, autoLockMinutes: 15 },
+    security: { enabled: false, skipped: false, auditorHash: null, ownerHash: null },
+    role: 'auditor', // 'auditor' (full edit) | 'owner' (read-only)
     activeAudit: null,
     collapsedSections: {},
     expandedExtraItems: {},
@@ -37,6 +41,8 @@
     savingTimer: null,
     saveStatusText: 'Saved'
   };
+
+  const isOwnerReadOnly = () => state.role === 'owner';
 
   const appRoot = document.getElementById('appRoot');
   const modalBackdrop = document.getElementById('modalBackdrop');
@@ -82,15 +88,337 @@
 
   // ---------- Data Loading ----------
   async function reloadData() {
-    const [shops, audits, settings] = await Promise.all([
+    const [shops, audits, settings, security] = await Promise.all([
       FMStorage.getShops(),
       FMStorage.getAudits(),
-      FMStorage.getSettings()
+      FMStorage.getSettings(),
+      FMStorage.getSecurityConfig()
     ]);
     state.shops = shops.sort((a, b) => (a.code || a.name).localeCompare(b.code || b.name));
     state.audits = audits.sort((a, b) => (b.date || b.updatedAt || '').localeCompare(a.date || a.updatedAt || ''));
-    state.settings = { auditorName: 'Area Manager', targetShops: DEFAULT_TARGET_SHOPS, ...settings };
+    state.settings = { auditorName: 'Area Manager', targetShops: DEFAULT_TARGET_SHOPS, autoLockMinutes: 15, ...settings };
+    state.security = { enabled: false, skipped: false, auditorHash: null, ownerHash: null, ...security };
+    updateSecurityBadges();
     updateStorageLabel();
+  }
+
+  function updateSecurityBadges() {
+    const pill = document.getElementById('sidebarSecPill');
+    const lockBtn = document.getElementById('sidebarLockBtn');
+    const quickAuditBtn = document.getElementById('mobileQuickAuditBtn');
+    if (pill) {
+      if (state.security.enabled) {
+        pill.className = 'security-pill';
+        pill.textContent = state.role === 'owner' ? 'Owner View' : 'Protected';
+      } else {
+        pill.className = 'security-pill warn';
+        pill.textContent = 'Unlocked';
+      }
+    }
+    if (lockBtn) lockBtn.style.display = state.security.enabled ? 'inline-flex' : 'none';
+    if (quickAuditBtn) quickAuditBtn.style.display = isOwnerReadOnly() ? 'none' : 'inline-flex';
+  }
+
+  // ---------- Lock Screen & Security Setup ----------
+  const lockScreen = document.getElementById('lockScreen');
+
+  function showLockScreen(mode = 'unlock') {
+    lockScreen.classList.add('open');
+    if (mode === 'setup') {
+      lockScreen.innerHTML = `
+        <form class="lock-card" id="securitySetupForm">
+          <div class="lock-logo"><img src="assets/foot-mantra-logo.png" alt="Foot Mantra" /></div>
+          <h2 class="lock-title">Secure Your Audit Portal</h2>
+          <p class="lock-sub">Set a passcode so only you (and the owner) can open this portal on this device. Stored as a salted PBKDF2-SHA256 hash.</p>
+          <div class="field">
+            <label for="setupAuditorPwd">Auditor Passcode (Full Access) *</label>
+            <input type="password" id="setupAuditorPwd" class="input" minlength="4" required placeholder="Enter PIN or password (min 4 chars)" autocomplete="new-password" />
+          </div>
+          <div class="field">
+            <label for="setupAuditorPwd2">Confirm Auditor Passcode *</label>
+            <input type="password" id="setupAuditorPwd2" class="input" minlength="4" required placeholder="Re-enter passcode" autocomplete="new-password" />
+          </div>
+          <div class="field">
+            <label for="setupOwnerPwd">Owner Passcode (Optional — Read-Only View)</label>
+            <input type="password" id="setupOwnerPwd" class="input" minlength="4" placeholder="Leave blank if not needed" autocomplete="new-password" />
+          </div>
+          <div id="lockErrorBox" class="lock-error" style="display:none"></div>
+          <button type="submit" class="btn btn-primary" style="width:100%;padding:11px;">Enable Security Lock</button>
+          <button type="button" class="btn btn-ghost" id="skipSetupBtn" style="width:100%;margin-top:8px;">Skip for now (set later in Security)</button>
+        </form>
+      `;
+      document.getElementById('skipSetupBtn').addEventListener('click', async () => {
+        state.security = { ...state.security, enabled: false, skipped: true };
+        await FMStorage.saveSecurityConfig(state.security);
+        state.role = 'auditor';
+        lockScreen.classList.remove('open');
+        lockScreen.innerHTML = '';
+        updateSecurityBadges();
+        toast('You can enable passcode lock anytime under Security & Lock.');
+      });
+      document.getElementById('securitySetupForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const errBox = document.getElementById('lockErrorBox');
+        const p1 = document.getElementById('setupAuditorPwd').value;
+        const p2 = document.getElementById('setupAuditorPwd2').value;
+        const ow = document.getElementById('setupOwnerPwd').value;
+        errBox.style.display = 'none';
+
+        if (p1.length < 4) { errBox.textContent = 'Auditor passcode must be at least 4 characters.'; errBox.style.display = 'block'; return; }
+        if (p1 !== p2) { errBox.textContent = 'Auditor passcodes do not match.'; errBox.style.display = 'block'; return; }
+        if (ow && ow.length < 4) { errBox.textContent = 'Owner passcode must be at least 4 characters.'; errBox.style.display = 'block'; return; }
+        if (ow && ow === p1) { errBox.textContent = 'Owner passcode should be different from Auditor passcode.'; errBox.style.display = 'block'; return; }
+
+        const auditorHash = await FMSecurity.hashPasscode(p1);
+        const ownerHash = ow ? await FMSecurity.hashPasscode(ow) : null;
+        state.security = { enabled: true, skipped: false, auditorHash, ownerHash };
+        await FMStorage.saveSecurityConfig(state.security);
+        state.role = 'auditor';
+        FMSecurity.setSessionRole('auditor');
+        FMSecurity.startIdleWatcher(state.settings.autoLockMinutes, lockPortalNow);
+        lockScreen.classList.remove('open');
+        lockScreen.innerHTML = '';
+        updateSecurityBadges();
+        toast('Security lock enabled!', 'success');
+        render();
+      });
+      return;
+    }
+
+    // Unlock mode
+    const rem = FMSecurity.getLockoutRemainingSec();
+    lockScreen.innerHTML = `
+      <form class="lock-card" id="unlockPortalForm">
+        <div class="lock-logo"><img src="assets/foot-mantra-logo.png" alt="Foot Mantra" /></div>
+        <h2 class="lock-title">Foot Mantra Audit Portal</h2>
+        <p class="lock-sub">Enter your ${state.security.ownerHash ? 'Auditor or Owner ' : ''}passcode to continue.</p>
+        <div class="field">
+          <label for="unlockPwd">Passcode</label>
+          <input type="password" id="unlockPwd" class="input" required placeholder="Enter passcode" autocomplete="current-password" />
+        </div>
+        <div id="lockErrorBox" class="lock-error" style="${rem > 0 ? 'display:block' : 'display:none'}">${rem > 0 ? `Too many attempts. Try again in ${rem}s.` : ''}</div>
+        <button type="submit" class="btn btn-primary" id="unlockSubmitBtn" style="width:100%;padding:11px;" ${rem > 0 ? 'disabled' : ''}>Unlock Portal</button>
+        <p class="text-sm text-muted" style="text-align:center;margin:14px 0 0;">Protected with PBKDF2-SHA256 &bull; Data stays private on this device.</p>
+      </form>
+    `;
+    document.getElementById('unlockPortalForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('lockErrorBox');
+      const wait = FMSecurity.getLockoutRemainingSec();
+      if (wait > 0) {
+        errBox.textContent = `Too many attempts. Wait ${wait}s.`;
+        errBox.style.display = 'block';
+        return;
+      }
+      const pwd = document.getElementById('unlockPwd').value;
+      const isAuditor = await FMSecurity.verifyPasscode(pwd, state.security.auditorHash);
+      const isOwner = !isAuditor && state.security.ownerHash
+        ? await FMSecurity.verifyPasscode(pwd, state.security.ownerHash)
+        : false;
+
+      if (isAuditor || isOwner) {
+        FMSecurity.clearAttempts();
+        state.role = isAuditor ? 'auditor' : 'owner';
+        FMSecurity.setSessionRole(state.role);
+        FMSecurity.startIdleWatcher(state.settings.autoLockMinutes, lockPortalNow);
+        lockScreen.classList.remove('open');
+        lockScreen.innerHTML = '';
+        updateSecurityBadges();
+        toast(isAuditor ? 'Unlocked — Full Auditor Access' : 'Unlocked — Owner Read-Only View', 'success');
+        render();
+      } else {
+        const st = FMSecurity.recordFailedAttempt();
+        const lockSec = FMSecurity.getLockoutRemainingSec();
+        errBox.textContent = lockSec > 0
+          ? `Too many failed attempts. Locked for ${lockSec}s.`
+          : `Incorrect passcode. (${5 - st.count} attempt(s) left before cooldown)`;
+        errBox.style.display = 'block';
+        document.getElementById('unlockPwd').value = '';
+      }
+    });
+  }
+
+  function lockPortalNow() {
+    if (!state.security.enabled) {
+      openSecurityModal();
+      return;
+    }
+    FMSecurity.clearSession();
+    state.activeAudit = null;
+    showLockScreen('unlock');
+  }
+
+  function openSecurityModal() {
+    if (isOwnerReadOnly()) {
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">Security Status</h3>
+          <button class="btn btn-ghost btn-icon" data-action="close-modal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p style="margin-top:0">You are currently signed in with the <strong>Owner Read-Only</strong> passcode. You can view all 10 Chennai branches, audits, photos, and download reports.</p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-action="close-modal">Close</button>
+          <button class="btn btn-primary" data-action="lock-now">${ICONS.lock}<span>Lock Portal</span></button>
+        </div>
+      `);
+      return;
+    }
+
+    openModal(`
+      <div class="modal-header">
+        <h3 class="modal-title">Security &amp; Passcode Settings</h3>
+        <button class="btn btn-ghost btn-icon" data-action="close-modal">&times;</button>
+      </div>
+      <form id="securitySettingsForm">
+        <div class="modal-body">
+          <div class="banner ${state.security.enabled ? 'banner-info' : ''}" style="margin-bottom:14px;">
+            <div>
+              <strong>Status:</strong> ${state.security.enabled ? 'Portal Lock ENABLED (PBKDF2-SHA256)' : 'Portal Lock OFF (anyone opening this browser can view)'}
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="secNewAuditor">${state.security.enabled ? 'New Auditor Passcode (leave blank to keep current)' : 'Set Auditor Passcode (Full Access) *'}</label>
+            <input type="password" id="secNewAuditor" class="input" minlength="4" ${state.security.enabled ? '' : 'required'} placeholder="Min 4 characters" autocomplete="new-password" />
+          </div>
+          <div class="field">
+            <label for="secNewOwner">Owner Read-Only Passcode (optional — view reports only)</label>
+            <input type="password" id="secNewOwner" class="input" minlength="4" placeholder="${state.security.ownerHash ? 'Leave blank to keep current' : 'Optional second passcode for owner'}" autocomplete="new-password" />
+          </div>
+          <div class="field">
+            <label for="secAutoLock">Auto-Lock After Inactivity</label>
+            <select id="secAutoLock" class="select">
+              <option value="5" ${state.settings.autoLockMinutes === 5 ? 'selected' : ''}>5 minutes</option>
+              <option value="15" ${(state.settings.autoLockMinutes ?? 15) === 15 ? 'selected' : ''}>15 minutes (Recommended)</option>
+              <option value="30" ${state.settings.autoLockMinutes === 30 ? 'selected' : ''}>30 minutes</option>
+              <option value="0" ${state.settings.autoLockMinutes === 0 ? 'selected' : ''}>Never (manual lock only)</option>
+            </select>
+          </div>
+          <p class="text-sm text-muted" style="margin:6px 0 0;">
+            <strong>Honest note:</strong> Because GitHub Pages is static hosting, this passcode protects local access on this device. To share securely with the owner over WhatsApp/Email, use <strong>Password-Protected Owner Report (.html)</strong> (AES-256-GCM encrypted).
+          </p>
+        </div>
+        <div class="modal-footer" style="justify-content:space-between;">
+          ${state.security.enabled ? `<button type="button" class="btn btn-danger btn-sm" id="disableLockBtn">Disable Lock</button>` : '<span></span>'}
+          <div class="flex gap-2">
+            ${state.security.enabled ? `<button type="button" class="btn btn-secondary btn-sm" data-action="lock-now">${ICONS.lock}<span>Lock Now</span></button>` : ''}
+            <button type="submit" class="btn btn-primary">Save Security</button>
+          </div>
+        </div>
+      </form>
+    `);
+
+    const disBtn = document.getElementById('disableLockBtn');
+    if (disBtn) {
+      disBtn.addEventListener('click', async () => {
+        if (!confirm('Disable the passcode lock on this device?')) return;
+        state.security = { enabled: false, skipped: true, auditorHash: null, ownerHash: null };
+        await FMStorage.saveSecurityConfig(state.security);
+        FMSecurity.clearSession();
+        updateSecurityBadges();
+        closeModal();
+        toast('Passcode lock disabled.');
+      });
+    }
+
+    document.getElementById('securitySettingsForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const audPwd = document.getElementById('secNewAuditor').value;
+      const ownPwd = document.getElementById('secNewOwner').value;
+      const autoLockMinutes = parseInt(document.getElementById('secAutoLock').value, 10);
+
+      let auditorHash = state.security.auditorHash;
+      let ownerHash = state.security.ownerHash;
+
+      if (audPwd) {
+        if (audPwd.length < 4) { toast('Passcode must be at least 4 characters.', 'error'); return; }
+        auditorHash = await FMSecurity.hashPasscode(audPwd);
+      }
+      if (ownPwd) {
+        if (ownPwd.length < 4) { toast('Owner passcode must be at least 4 characters.', 'error'); return; }
+        ownerHash = await FMSecurity.hashPasscode(ownPwd);
+      }
+      if (!auditorHash) { toast('Please enter an Auditor passcode.', 'error'); return; }
+
+      state.security = { enabled: true, skipped: false, auditorHash, ownerHash };
+      state.settings = { ...state.settings, autoLockMinutes };
+      await Promise.all([
+        FMStorage.saveSecurityConfig(state.security),
+        FMStorage.saveSettings(state.settings)
+      ]);
+      FMSecurity.setSessionRole('auditor');
+      FMSecurity.startIdleWatcher(autoLockMinutes, lockPortalNow);
+      updateSecurityBadges();
+      closeModal();
+      toast('Security settings updated!', 'success');
+    });
+  }
+
+  function openProtectedReportModal() {
+    const monthAudits = state.audits.filter((a) => a.month === state.selectedMonth);
+    if (monthAudits.length === 0) {
+      toast('No audits in this month yet.', 'error');
+      return;
+    }
+    openModal(`
+      <div class="modal-header">
+        <h3 class="modal-title">Download Encrypted Owner Report</h3>
+        <button class="btn btn-ghost btn-icon" data-action="close-modal">&times;</button>
+      </div>
+      <form id="protectedReportForm">
+        <div class="modal-body">
+          <p style="margin-top:0;font-size:13.5px;color:var(--text-secondary);">
+            Creates a single <strong>AES-256-GCM encrypted .html file</strong> for <strong>${formatMonthLabel(state.selectedMonth)}</strong>. Even if forwarded on WhatsApp or Email, nobody can view branch issues or photos without this password.
+          </p>
+          <div class="field">
+            <label for="repPwd">Report Password *</label>
+            <input type="password" id="repPwd" class="input" minlength="4" required placeholder="e.g. FM@2026! (share separately with owner)" autocomplete="new-password" />
+          </div>
+          <div class="field" style="margin-bottom:0">
+            <label for="repPwd2">Confirm Password *</label>
+            <input type="password" id="repPwd2" class="input" minlength="4" required placeholder="Re-enter password" autocomplete="new-password" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-action="close-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="genProtBtn">${ICONS.lock}<span>Encrypt &amp; Download</span></button>
+        </div>
+      </form>
+    `);
+
+    document.getElementById('protectedReportForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const p1 = document.getElementById('repPwd').value;
+      const p2 = document.getElementById('repPwd2').value;
+      if (p1 !== p2) { toast('Passwords do not match.', 'error'); return; }
+      const btn = document.getElementById('genProtBtn');
+      btn.disabled = true;
+      btn.textContent = 'Encrypting...';
+      try {
+        await FMReport.downloadProtectedOwnerHTML(
+          { month: state.selectedMonth, shops: state.shops, audits: state.audits, settings: state.settings },
+          p1
+        );
+        closeModal();
+        toast('Encrypted Owner Report downloaded! Send password separately.', 'success');
+      } catch (err) {
+        toast('Encryption failed: ' + err.message, 'error');
+        btn.disabled = false;
+        btn.textContent = 'Encrypt & Download';
+      }
+    });
+  }
+
+  function ownerReadOnlyBannerHtml() {
+    if (!isOwnerReadOnly()) return '';
+    return `
+      <div class="owner-banner">
+        <span>Owner Review Mode (Read-Only) — Viewing all 10 Foot Mantra Chennai branches</span>
+        <button class="btn btn-secondary btn-sm" data-action="lock-now">${ICONS.lock}<span>Lock</span></button>
+      </div>
+    `;
   }
 
   async function updateStorageLabel() {
@@ -180,10 +508,11 @@
     const needsMoreShops = state.shops.length < (state.settings.targetShops || DEFAULT_TARGET_SHOPS);
 
     appRoot.innerHTML = `
+      ${ownerReadOnlyBannerHtml()}
       <div class="page-header">
         <div>
           <h1 class="page-title">Monthly Audit Dashboard</h1>
-          <p class="page-subtitle">${formatMonthLabel(month)} &bull; Foot Mantra Area Manager Inspection</p>
+          <p class="page-subtitle">${formatMonthLabel(month)} &bull; Foot Mantra Area Manager Inspection (Chennai)</p>
         </div>
         <div class="header-actions">
           <label class="month-picker" title="Change audit month">
@@ -191,17 +520,20 @@
             <input type="month" id="globalMonthPicker" value="${month}" />
           </label>
           <button class="btn btn-secondary" data-action="go-report">${ICONS.share}<span>Owner Report</span></button>
-          <button class="btn btn-primary" data-action="open-new-audit">${ICONS.plus}<span>Start Audit</span></button>
+          ${!isOwnerReadOnly() ? `<button class="btn btn-primary" data-action="open-new-audit">${ICONS.plus}<span>Start Audit</span></button>` : ''}
         </div>
       </div>
 
-      ${needsMoreShops ? `
+      ${needsMoreShops && !isOwnerReadOnly() ? `
         <div class="banner">
           <div>
             <strong>${state.shops.length} of ${targetShops} shops added.</strong>
-            Add your remaining ${targetShops - state.shops.length} Foot Mantra branches so you can track monthly inspections across all shops easily.
+            Load all 10 official Chennai branches from footmantra.in or add your own branches anytime.
           </div>
-          <button class="btn btn-sm btn-primary" data-action="open-add-shop">${ICONS.plus}<span>Add Shop</span></button>
+          <div class="flex gap-2">
+            <button class="btn btn-sm btn-secondary" data-action="load-chennai-branches">Load 10 Chennai Branches</button>
+            <button class="btn btn-sm btn-primary" data-action="open-add-shop">${ICONS.plus}<span>Add Shop</span></button>
+          </div>
         </div>
       ` : ''}
 
@@ -339,22 +671,29 @@
   function renderShops() {
     const target = state.settings.targetShops || DEFAULT_TARGET_SHOPS;
     appRoot.innerHTML = `
+      ${ownerReadOnlyBannerHtml()}
       <div class="page-header">
         <div>
-          <h1 class="page-title">Manage Shops</h1>
-          <p class="page-subtitle">${state.shops.length} active branch${state.shops.length === 1 ? '' : 'es'} (Target: ${target} shops). Add, edit, or remove shops anytime.</p>
+          <h1 class="page-title">Chennai Branches</h1>
+          <p class="page-subtitle">${state.shops.length} active branch${state.shops.length === 1 ? '' : 'es'} (Target: ${target}) &bull; Sourced from <a href="https://footmantra.in/" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;font-weight:600;">footmantra.in</a></p>
         </div>
+        ${!isOwnerReadOnly() ? `
         <div class="header-actions">
+          <button class="btn btn-secondary btn-sm" data-action="load-chennai-branches">Sync Official 10</button>
           <button class="btn btn-secondary" data-action="open-settings">${ICONS.settings}<span>Settings</span></button>
           <button class="btn btn-primary" data-action="open-add-shop">${ICONS.plus}<span>Add Shop</span></button>
         </div>
+        ` : ''}
       </div>
 
       ${state.shops.length === 0 ? `
         <div class="card card-pad empty-state">
           <h3>No Foot Mantra shops added yet</h3>
-          <p>Add all 10 of your branches here so you can audit each one monthly and generate combined reports for the owner.</p>
-          <button class="btn btn-primary" data-action="open-add-shop">${ICONS.plus}<span>Add First Shop</span></button>
+          <p>Load all 10 official Chennai branches from footmantra.in in one click, or add branches manually.</p>
+          <div class="flex gap-2" style="justify-content:center;flex-wrap:wrap;">
+            <button class="btn btn-secondary" data-action="load-chennai-branches">Load 10 Chennai Branches</button>
+            <button class="btn btn-primary" data-action="open-add-shop">${ICONS.plus}<span>Add First Shop</span></button>
+          </div>
         </div>
       ` : `
         <div class="shops-grid">
@@ -366,27 +705,33 @@
               <div class="shop-card">
                 <div class="shop-card-top">
                   <div>
-                    <div class="shop-code">${escapeHtml(shop.code || 'BRANCH')} ${shop.isSample ? '&bull; Sample' : ''}</div>
+                    <div class="shop-code">${escapeHtml(shop.code || 'BRANCH')} ${shop.hours === 'Open 24 Hours' ? '<span class="badge badge-pass" style="margin-left:4px;padding:1px 7px;font-size:10px;">24/7</span>' : ''}</div>
                     <h3 class="shop-name">${escapeHtml(shop.name)}</h3>
                   </div>
+                  ${!isOwnerReadOnly() ? `
                   <div class="flex gap-2">
                     <button class="btn btn-ghost btn-icon" title="Edit shop" data-action="open-edit-shop" data-id="${shop.id}">${ICONS.edit}</button>
                     <button class="btn btn-ghost btn-icon" title="Delete shop" style="color:var(--fail)" data-action="delete-shop" data-id="${shop.id}">${ICONS.trash}</button>
-                  </div>
+                  </div>` : ''}
                 </div>
                 <div class="shop-meta">
                   ${shop.area ? `<span><strong>Area:</strong> ${escapeHtml(shop.area)}</span>` : ''}
                   <span><strong>Manager:</strong> ${escapeHtml(shop.managerName || 'Not set')}</span>
-                  ${shop.phone ? `<span><strong>Phone:</strong> ${escapeHtml(shop.phone)}</span>` : ''}
-                  ${shop.address ? `<span><strong>Address:</strong> ${escapeHtml(shop.address)}</span>` : ''}
+                  ${shop.hours ? `<span><strong>Hours:</strong> ${escapeHtml(shop.hours)}</span>` : ''}
+                  ${shop.address ? `<span style="font-size:12px;color:var(--text-muted);line-height:1.35;">${escapeHtml(shop.address)}</span>` : ''}
+                  <div class="branch-link-row">
+                    ${shop.phone ? `<a href="${safeTelHref(shop.phone)}">${escapeHtml(shop.phone)}</a>` : ''}
+                    ${shop.sourceUrl ? `<a href="${escapeHtml(shop.sourceUrl)}" target="_blank" rel="noopener noreferrer">Official Page ↗</a>` : ''}
+                  </div>
                 </div>
                 <div class="shop-score-row">
                   <span>${shopAudits.length} audit${shopAudits.length === 1 ? '' : 's'} logged</span>
                   ${lastStats ? `<span>Last: ${getScoreBadge(lastStats.score)}</span>` : '<span class="badge badge-na">No audit yet</span>'}
                 </div>
+                ${!isOwnerReadOnly() ? `
                 <div class="shop-actions">
                   <button class="btn btn-primary btn-sm" data-action="start-audit-shop" data-shop-id="${shop.id}">${ICONS.plus}<span>New Audit</span></button>
-                </div>
+                </div>` : ''}
               </div>
             `;
           }).join('')}
@@ -406,14 +751,16 @@
     if (state.auditFilterStatus !== 'ALL') list = list.filter((a) => a.status === state.auditFilterStatus);
 
     appRoot.innerHTML = `
+      ${ownerReadOnlyBannerHtml()}
       <div class="page-header">
         <div>
           <h1 class="page-title">Audits History</h1>
           <p class="page-subtitle">All monthly shop inspections, drafts, scores, and evidence photos.</p>
         </div>
+        ${!isOwnerReadOnly() ? `
         <div class="header-actions">
           <button class="btn btn-primary" data-action="open-new-audit">${ICONS.plus}<span>New Audit</span></button>
-        </div>
+        </div>` : ''}
       </div>
 
       <div class="filter-bar">
@@ -472,9 +819,9 @@
                       <td>${getScoreBadge(st.score)}</td>
                       <td>${st.photos}</td>
                       <td style="text-align:right;white-space:nowrap;">
-                        <button class="btn btn-soft btn-sm" data-action="edit-audit" data-id="${a.id}">Open</button>
+                        ${!isOwnerReadOnly() ? `<button class="btn btn-soft btn-sm" data-action="edit-audit" data-id="${a.id}">Open</button>` : ''}
                         <button class="btn btn-secondary btn-sm" title="Download shareable HTML" data-action="download-single-audit" data-id="${a.id}">${ICONS.download}</button>
-                        <button class="btn btn-ghost btn-sm" title="Delete audit" style="color:var(--fail)" data-action="delete-audit" data-id="${a.id}">${ICONS.trash}</button>
+                        ${!isOwnerReadOnly() ? `<button class="btn btn-ghost btn-sm" title="Delete audit" style="color:var(--fail)" data-action="delete-audit" data-id="${a.id}">${ICONS.trash}</button>` : ''}
                       </td>
                     </tr>
                   `;
@@ -853,10 +1200,11 @@
     }
 
     appRoot.innerHTML = `
+      ${ownerReadOnlyBannerHtml()}
       <div class="page-header">
         <div>
           <h1 class="page-title">Owner Monthly Report</h1>
-          <p class="page-subtitle">Share ${formatMonthLabel(month)} results — including issue photos, scores &amp; signatures — directly with the owner.</p>
+          <p class="page-subtitle">Share ${formatMonthLabel(month)} results — including issue photos, scores &amp; signatures — securely with the owner.</p>
         </div>
         <div class="header-actions">
           <label class="month-picker">
@@ -867,28 +1215,28 @@
       </div>
 
       <div class="export-grid no-print">
-        <button class="export-tile featured" data-action="download-owner-html">
-          <span class="export-tile-icon">${ICONS.download}</span>
-          <span class="export-tile-title">Download Owner Report (.html)</span>
-          <span class="export-tile-desc">Best option! Single offline file with all 10 shops, photos, zoom &amp; signatures. Send via WhatsApp or Email.</span>
+        <button class="export-tile secure" data-action="download-protected-html">
+          <span class="export-tile-icon">${ICONS.lock}</span>
+          <span class="export-tile-title">Encrypted Owner Report (.html)</span>
+          <span class="export-tile-desc">Recommended! Password-locked AES-256 file with all photos &amp; scores. Safe to send on WhatsApp/Email.</span>
         </button>
 
-        <button class="export-tile" data-action="print-page">
-          <span class="export-tile-icon">${ICONS.printer}</span>
-          <span class="export-tile-title">Print / Save as PDF</span>
-          <span class="export-tile-desc">Clean A4 formatted summary ready to print or save as a PDF document.</span>
+        <button class="export-tile featured" data-action="download-owner-html">
+          <span class="export-tile-icon">${ICONS.download}</span>
+          <span class="export-tile-title">Standard Owner Report (.html)</span>
+          <span class="export-tile-desc">Interactive offline report (no password) with branch summary, zoomable photos &amp; signatures.</span>
         </button>
 
         <button class="export-tile" data-action="share-whatsapp">
           <span class="export-tile-icon">${ICONS.share}</span>
           <span class="export-tile-title">Share WhatsApp Summary</span>
-          <span class="export-tile-desc">Copies &amp; opens a ready-made text summary of branch scores and open issues.</span>
+          <span class="export-tile-desc">Ready-made text summary of Chennai branch scores &amp; open issues for the owner.</span>
         </button>
 
-        <button class="export-tile" data-action="download-csv">
-          <span class="export-tile-icon">${ICONS.table}</span>
-          <span class="export-tile-title">Export Excel / CSV</span>
-          <span class="export-tile-desc">Download all 45 checklist rows across branches for spreadsheet tracking.</span>
+        <button class="export-tile" data-action="print-page">
+          <span class="export-tile-icon">${ICONS.printer}</span>
+          <span class="export-tile-title">Print / Save PDF &amp; CSV</span>
+          <span class="export-tile-desc">Clean A4 formatted PDF ready to print or archive. Use CSV button below for Excel.</span>
         </button>
       </div>
 
@@ -1051,13 +1399,15 @@
       <div class="card card-pad no-print">
         <div class="flex flex-wrap justify-between items-center gap-3">
           <div>
-            <h3 class="card-title">Backup &amp; Restore Data</h3>
-            <p class="text-sm text-muted" style="margin:3px 0 0;">This app is 100% free &amp; stores data locally on your device. Save a backup JSON monthly or to transfer audits between phone &amp; laptop.</p>
+            <h3 class="card-title">Backup, Excel &amp; Security</h3>
+            <p class="text-sm text-muted" style="margin:3px 0 0;">Export spreadsheet CSV, save an encrypted/plain backup JSON monthly, or configure your passcode lock.</p>
           </div>
           <div class="flex flex-wrap gap-2">
+            <button class="btn btn-secondary btn-sm" data-action="download-csv">${ICONS.table}<span>Export CSV</span></button>
             <button class="btn btn-secondary btn-sm" data-action="backup-json">${ICONS.download}<span>Backup JSON</span></button>
-            <button class="btn btn-secondary btn-sm" data-action="restore-json">${ICONS.upload}<span>Restore JSON</span></button>
-            <button class="btn btn-ghost btn-sm" data-action="open-settings">${ICONS.settings}<span>Settings</span></button>
+            ${!isOwnerReadOnly() ? `<button class="btn btn-secondary btn-sm" data-action="backup-encrypted">${ICONS.lock}<span>Encrypted Backup</span></button>` : ''}
+            ${!isOwnerReadOnly() ? `<button class="btn btn-secondary btn-sm" data-action="restore-json">${ICONS.upload}<span>Restore JSON</span></button>` : ''}
+            <button class="btn btn-ghost btn-sm" data-action="open-security">${ICONS.shield}<span>Security</span></button>
           </div>
         </div>
       </div>
@@ -1334,8 +1684,44 @@
     // Prevent section toggle when clicking buttons inside header
     if (action === 'toggle-section' && e.target.closest('button')) return;
 
+    // Read-only guard for Owner View
+    const mutatingActions = new Set([
+      'open-add-shop', 'open-edit-shop', 'delete-shop', 'open-new-audit',
+      'start-audit-shop', 'edit-audit', 'delete-audit', 'save-draft',
+      'complete-audit', 'mark-section-yes', 'set-status', 'set-severity',
+      'delete-photo', 'clear-sig', 'backup-encrypted', 'restore-json',
+      'reset-all-data', 'load-chennai-branches'
+    ]);
+    if (isOwnerReadOnly() && mutatingActions.has(action)) {
+      toast('Read-Only Owner View. Unlock with Auditor passcode to edit.', 'error');
+      return;
+    }
+
     switch (action) {
       case 'close-modal': closeModal(); break;
+      case 'open-security': openSecurityModal(); break;
+      case 'lock-now': closeModal(); lockPortalNow(); break;
+      case 'load-chennai-branches': {
+        const added = await FMStorage.loadOfficialChennaiBranches(false);
+        await reloadData();
+        toast(added > 0 ? `Added ${added} official Chennai branch(es)!` : 'All 10 official Chennai branches synced!', 'success');
+        render();
+        break;
+      }
+      case 'download-protected-html': openProtectedReportModal(); break;
+      case 'backup-encrypted': {
+        const pwd = prompt('Enter a password to encrypt your backup JSON (min 4 characters):');
+        if (!pwd || pwd.length < 4) { toast('Backup cancelled (password min 4 chars).', 'error'); break; }
+        const data = await FMStorage.exportAllData();
+        const enc = await FMSecurity.encryptString(JSON.stringify(data), pwd);
+        downloadBlob(
+          JSON.stringify({ app: 'FootMantraAudit', encrypted: true, payload: enc }, null, 2),
+          `FootMantra-ENCRYPTED-Backup-${getTodayDate()}.json`,
+          'application/json'
+        );
+        toast('AES-256 encrypted backup downloaded!', 'success');
+        break;
+      }
       case 'go-report': navigate('report'); break;
       case 'open-add-shop': openShopModal(null); break;
       case 'open-edit-shop': {
@@ -1524,7 +1910,7 @@
           toast('No audits in this month yet.', 'error');
           return;
         }
-        FMReport.downloadOwnerHTML({
+        await FMReport.downloadOwnerHTML({
           month: state.selectedMonth,
           shops: state.shops,
           audits: state.audits,
@@ -1539,7 +1925,7 @@
           : state.audits.find((a) => a.id === actionEl.dataset.id);
         if (!audit) return;
         const shop = getShopById(audit.shopId);
-        FMReport.downloadSingleAuditHTML(audit, shop, state.settings);
+        await FMReport.downloadSingleAuditHTML(audit, shop, state.settings);
         toast('Branch report downloaded!', 'success');
         break;
       }
@@ -1630,20 +2016,26 @@
       return;
     }
 
-    // Restore JSON backup
+    // Restore JSON backup (supports plain AND AES-256 encrypted backups)
     if (t.id === 'restoreJsonInput') {
       const file = t.files?.[0];
       if (!file) return;
       try {
         const text = await file.text();
-        const payload = JSON.parse(text);
+        let payload = JSON.parse(text);
+        if (payload && payload.encrypted && payload.payload) {
+          const pwd = prompt('This backup is encrypted. Enter its password to decrypt:');
+          if (!pwd) { t.value = ''; return; }
+          const decryptedText = await FMSecurity.decryptString(payload.payload, pwd);
+          payload = JSON.parse(decryptedText);
+        }
         const replace = confirm('Click OK to REPLACE current data with backup, or Cancel to MERGE with existing data.');
         await FMStorage.importAllData(payload, replace ? 'replace' : 'merge');
         await reloadData();
         toast('Backup restored successfully!', 'success');
         render();
       } catch (err) {
-        toast('Invalid backup file: ' + err.message, 'error');
+        toast('Could not restore backup: ' + (err.message || 'Wrong password or invalid file'), 'error');
       }
       t.value = '';
     }
@@ -1683,10 +2075,28 @@
     }
   });
 
-  // Boot
+  // Boot with Security Gate
   (async function boot() {
     await FMStorage.initIfEmpty();
     await reloadData();
-    render();
+    const sessionRole = FMSecurity.getSessionRole();
+
+    if (state.security.enabled) {
+      if (sessionRole === 'auditor' || sessionRole === 'owner') {
+        state.role = sessionRole;
+        FMSecurity.startIdleWatcher(state.settings.autoLockMinutes, lockPortalNow);
+        updateSecurityBadges();
+        render();
+      } else {
+        showLockScreen('unlock');
+      }
+    } else if (!state.security.skipped && FMSecurity.isCryptoAvailable()) {
+      render();
+      showLockScreen('setup');
+    } else {
+      state.role = 'auditor';
+      updateSecurityBadges();
+      render();
+    }
   })();
 })();

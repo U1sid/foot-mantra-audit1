@@ -1,6 +1,7 @@
 /**
- * Foot Mantra – Area Manager Audit Checklist Schema
- * Transcribed 1:1 from the official 2-page PDF form (8 sections, 45 items).
+ * Foot Mantra – Area Manager Audit Checklist Schema & Official Chennai Branches
+ * Checklist: Transcribed 1:1 from the official 2-page PDF form (8 sections, 45 items).
+ * Branches: 10 distinct Chennai locations sourced from https://footmantra.in/
  */
 const CHECKLIST_SECTIONS = [
   {
@@ -117,23 +118,134 @@ const ALL_CHECKLIST_ITEMS = CHECKLIST_SECTIONS.flatMap((section) =>
 const TOTAL_CHECKLIST_COUNT = ALL_CHECKLIST_ITEMS.length; // 45
 const DEFAULT_TARGET_SHOPS = 10;
 
+/**
+ * All 10 distinct Chennai Foot Mantra branches sourced from https://footmantra.in/
+ * (Note: Mogappair/Padi share the Anna Nagar address; Teynampet shares the Alwarpet address.)
+ */
+const OFFICIAL_CHENNAI_BRANCHES = [
+  {
+    id: 'shop_fm_tambaram',
+    code: 'FM-01',
+    name: 'Tambaram',
+    area: 'West Tambaram, Chennai',
+    phone: '+91-8870088039',
+    hours: '11:00 AM – 9:00 PM',
+    managerName: '',
+    address: '1st Floor (No Lift), 33, Alagesan St, West Tambaram, Tambaram, Chennai, Tamil Nadu 600045',
+    sourceUrl: 'https://footmantra.in/pages/foot-mantra-tambaram'
+  },
+  {
+    id: 'shop_fm_adyar',
+    code: 'FM-02',
+    name: 'Adyar',
+    area: 'Gandhi Nagar, Adyar, Chennai',
+    phone: '+91-8939400005',
+    hours: '11:00 AM – 9:00 PM',
+    managerName: '',
+    address: 'New No. 50, Old No. 65, 2nd Floor, B Ramachandra Adithanar Rd, Gandhi Nagar, Adyar, Chennai, Tamil Nadu 600020',
+    sourceUrl: 'https://footmantra.in/pages/foot-massage-in-adyar'
+  },
+  {
+    id: 'shop_fm_alwarpet',
+    code: 'FM-03',
+    name: 'Alwarpet / Teynampet',
+    area: 'Eldams Rd, Alwarpet, Chennai',
+    phone: '+91-8939455556',
+    hours: '11:00 AM – 9:00 PM',
+    managerName: '',
+    address: '1st Floor, Close to Samco Hotel, Door 104, Eldams Square, 12 Eldams Rd, Vannia Teynampet, Alwarpet, Chennai, Tamil Nadu 600018',
+    sourceUrl: 'https://footmantra.in/pages/foot-massage-in-alwarpet'
+  },
+  {
+    id: 'shop_fm_annanagar',
+    code: 'FM-04',
+    name: 'Anna Nagar / Mogappair',
+    area: 'Anna Nagar West Ext, Chennai',
+    phone: '+91-8939459233',
+    hours: '11:00 AM – 9:00 PM',
+    managerName: '',
+    address: 'R48Q, TVS Ave Main Rd, TVS Colony, Anna Nagar West Ext, Chennai, Tamil Nadu 600101',
+    sourceUrl: 'https://footmantra.in/pages/best-foot-massage-in-anna-nagar-foot-mantra'
+  },
+  {
+    id: 'shop_fm_guindy',
+    code: 'FM-05',
+    name: 'Guindy (Uptown @ Kathipara)',
+    area: 'Urban Square, Kathipara, Chennai',
+    phone: '+91-8939400055',
+    hours: 'Open 24 Hours',
+    managerName: '',
+    address: 'Zone 3A, Urban Square, 39A & 38B, Ramapuram, Viralur, Kathipara, Guindy, St. Thomas Mount, Chennai, Tamil Nadu 600016',
+    sourceUrl: 'https://footmantra.in/pages/foot-mantra-urbansquare-uptown-guindy-open-24-hours'
+  },
+  {
+    id: 'shop_fm_nungambakkam',
+    code: 'FM-06',
+    name: 'Nungambakkam',
+    area: 'Nungambakkam High Rd, Chennai',
+    phone: '+91-8939400098',
+    hours: '11:00 AM – 9:00 PM',
+    managerName: '',
+    address: '4th Floor, Door 405, Kaveri Complex, 366W, Nungambakkam High Rd, Subba Road Avenue, Nungambakkam, Chennai, Tamil Nadu 600034',
+    sourceUrl: 'https://footmantra.in/pages/foot-mantra-nungambakkam'
+  },
+  {
+    id: 'shop_fm_perumbakkam',
+    code: 'FM-07',
+    name: 'Perumbakkam',
+    area: 'Hospital Rd, Perumbakkam, Chennai',
+    phone: '+91-8939455506',
+    hours: '11:00 AM – 9:00 PM',
+    managerName: '',
+    address: '1st Floor, Plot No. 19, Hospital Rd, Indira Priyadharshini Nagar, Perumbakkam, Chennai, Tamil Nadu 600100',
+    sourceUrl: 'https://footmantra.in/pages/foot-massage-in-perumbakkam'
+  },
+  {
+    id: 'shop_fm_porur',
+    code: 'FM-08',
+    name: 'Porur',
+    area: 'Sakthi Nagar, Porur, Chennai',
+    phone: '+91-8939400010',
+    hours: '11:00 AM – 9:00 PM',
+    managerName: '',
+    address: 'No. 5, F1, 1st Floor, AKS Towers, Sakthi Nagar Main Rd, Sakthi Nagar, Porur, Chennai, Tamil Nadu 600116',
+    sourceUrl: 'https://footmantra.in/pages/foot-massage-in-porur'
+  },
+  {
+    id: 'shop_fm_vadapalani',
+    code: 'FM-09',
+    name: 'Vadapalani',
+    area: 'Arcot Rd, Vadapalani, Chennai',
+    phone: '+91-8939400016',
+    hours: '11:00 AM – 9:00 PM',
+    managerName: '',
+    address: 'Door No. 84, 3rd Floor (with Lift Access), Arcot Rd, Saligramam Village, Vadapalani, Chennai, Tamil Nadu 600093',
+    sourceUrl: 'https://footmantra.in/pages/foot-massage-in-vadapalani'
+  },
+  {
+    id: 'shop_fm_velachery',
+    code: 'FM-10',
+    name: 'Velachery',
+    area: 'Velachery Bypass Rd, Chennai',
+    phone: '+91-8939400008',
+    hours: '11:00 AM – 9:00 PM',
+    managerName: '',
+    address: '125, 2nd Floor, Velachery Bypass Rd (above Green Trends), Velachery, Chennai, Tamil Nadu 600042',
+    sourceUrl: 'https://footmantra.in/pages/foot-massage-in-velachery'
+  }
+];
+
 function createSeedData() {
   const now = new Date();
   const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
   const sampleDate = `${currentMonth}-06`;
 
-  const tambaramShop = {
-    id: 'shop_tambaram_sample',
-    name: 'Tambaram',
-    code: 'FM-01',
-    area: 'Tambaram, Chennai',
-    managerName: 'Shop Manager',
-    phone: '',
-    address: '',
+  const shops = OFFICIAL_CHENNAI_BRANCHES.map((b) => ({
+    ...b,
     targetFrequency: 'Monthly',
     createdAt: now.toISOString(),
-    isSample: true
-  };
+    isOfficialSeed: true
+  }));
 
   // Pre-populate the exact inspection result from the shared Tambaram PDF
   const responses = {};
@@ -157,8 +269,8 @@ function createSeedData() {
 
   const tambaramAudit = {
     id: 'audit_tambaram_sample',
-    shopId: tambaramShop.id,
-    shopName: tambaramShop.name,
+    shopId: 'shop_fm_tambaram',
+    shopName: 'Tambaram',
     month: currentMonth,
     date: sampleDate,
     status: 'completed',
@@ -176,7 +288,7 @@ function createSeedData() {
   };
 
   return {
-    shops: [tambaramShop],
+    shops,
     audits: [tambaramAudit]
   };
 }

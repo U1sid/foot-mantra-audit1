@@ -1,47 +1,53 @@
 /* ==========================================================
-   Foot Mantra – Area Manager Audit Stylesheet
-   Warm botanical wellness palette · Mobile-first · A4 Print
+   Foot Mantra – Official Brand Theme (footmantra.in)
+   Palette: Espresso #692D1A · Plum Charcoal #2E2A39 ·
+            Warm Gold Sand #E4C891 · Soft Ivory #FDFBF7
+   Font: Poppins · Mobile-first · A4 Print
    ========================================================== */
 
 :root {
-  --bg: #f6f3ec;
+  --bg: #fdfbf7;
   --surface: #ffffff;
-  --surface-alt: #fbf9f5;
-  --border: #e5dfd2;
-  --border-strong: #d4cbb8;
+  --surface-alt: #f8f2e8;
+  --border: #e8dec9;
+  --border-strong: #d5c5a8;
 
-  --text: #1c2825;
-  --text-secondary: #53625e;
-  --text-muted: #7a8884;
+  --text: #2e2a39;
+  --text-secondary: #5a525f;
+  --text-muted: #827a84;
 
-  --primary: #1e4d40;
-  --primary-hover: #163a30;
-  --primary-soft: #e9f2ee;
-  --gold: #b88e47;
-  --gold-soft: #f9f1e1;
+  --primary: #692d1a;
+  --primary-hover: #4e1f11;
+  --primary-soft: #f7ece6;
+  --dark: #2e2a39;
+  --dark-soft: #3a3548;
+  --gold: #a9754d;
+  --gold-sand: #e4c891;
+  --gold-soft: #fbf3e3;
+  --brand-red: #d61010;
 
   --pass: #1b7f5c;
   --pass-soft: #e6f5ee;
-  --fail: #c03932;
-  --fail-soft: #fdeceb;
+  --fail: #c82828;
+  --fail-soft: #fdecec;
   --warn: #b4690e;
   --warn-soft: #fef4e4;
-  --na: #5c6865;
-  --na-soft: #eef0ef;
+  --na: #615a68;
+  --na-soft: #efedf1;
 
-  --shadow-sm: 0 1px 3px rgba(28, 40, 37, 0.05), 0 1px 2px rgba(28, 40, 37, 0.03);
-  --shadow-md: 0 8px 24px rgba(28, 40, 37, 0.07), 0 2px 6px rgba(28, 40, 37, 0.04);
-  --shadow-lg: 0 18px 44px rgba(28, 40, 37, 0.14);
+  --shadow-sm: 0 1px 3px rgba(46, 42, 57, 0.05), 0 1px 2px rgba(46, 42, 57, 0.03);
+  --shadow-md: 0 8px 24px rgba(46, 42, 57, 0.08), 0 2px 6px rgba(46, 42, 57, 0.04);
+  --shadow-lg: 0 20px 50px rgba(46, 42, 57, 0.2);
 
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
   --radius-full: 999px;
 
-  --sidebar-w: 248px;
+  --sidebar-w: 256px;
   --bottom-nav-h: 68px;
-  --font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 *, *::before, *::after {
@@ -88,48 +94,249 @@ a {
   left: 0;
   bottom: 0;
   width: var(--sidebar-w);
-  background: var(--primary);
-  color: #f4f1ea;
-  padding: 24px 16px 20px;
+  background: linear-gradient(180deg, #2e2a39 0%, #241f2d 100%);
+  color: #fdfbf7;
+  padding: 20px 16px 18px;
   flex-direction: column;
   z-index: 40;
+  border-right: 1px solid rgba(228, 200, 145, 0.16);
 }
 
 .brand {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 4px 8px 20px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  margin-bottom: 18px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 4px 4px 16px;
+  border-bottom: 1px solid rgba(228, 200, 145, 0.18);
+  margin-bottom: 16px;
 }
 
-.brand-mark {
-  width: 40px;
-  height: 40px;
+.brand-logo-pill {
+  background: #fdfbf7;
   border-radius: 12px;
-  background: rgba(233, 216, 184, 0.15);
-  border: 1px solid rgba(233, 216, 184, 0.35);
-  display: grid;
-  place-items: center;
-  color: #eedbb9;
-  flex-shrink: 0;
+  padding: 8px 14px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  border: 1px solid rgba(228, 200, 145, 0.45);
 }
 
-.brand-title {
-  font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.15;
+.brand-logo-pill img {
+  height: 44px;
+  width: auto;
+  object-fit: contain;
+}
+
+.brand-logo-pill.compact {
+  padding: 4px 10px;
+  width: auto;
+  border-radius: 9px;
+}
+
+.brand-logo-pill.compact img {
+  height: 28px;
+}
+
+.brand-sub-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0 2px;
 }
 
 .brand-sub {
-  font-size: 11px;
+  font-size: 10.5px;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.09em;
-  color: rgba(244, 241, 234, 0.65);
+  color: var(--gold-sand);
+}
+
+.mobile-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--dark);
+  color: #fdfbf7;
+  box-shadow: var(--shadow-sm);
+  border-bottom: 2px solid var(--gold-sand);
+}
+
+.nav-btn.active {
+  background: rgba(228, 200, 145, 0.18);
+  color: #fff5e1;
+  font-weight: 600;
+  border-left: 3px solid var(--gold-sand);
+}
+
+/* Lock Screen Overlay */
+.lock-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: radial-gradient(circle at top, #4b2519 0%, #2e2a39 58%, #1d1924 100%);
+  overflow-y: auto;
+}
+
+.lock-screen.open {
+  display: flex;
+}
+
+.lock-card {
+  width: 100%;
+  max-width: 440px;
+  background: #fdfbf7;
+  border: 1px solid var(--gold-sand);
+  border-radius: 20px;
+  padding: 28px 26px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+  color: var(--text);
+}
+
+.lock-logo {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.lock-logo img {
+  height: 64px;
+  width: auto;
+  object-fit: contain;
+}
+
+.lock-title {
+  text-align: center;
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0;
+  color: var(--primary);
+}
+
+.lock-sub {
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin: 6px 0 20px;
+}
+
+.lock-error {
+  background: var(--fail-soft);
+  color: var(--fail);
+  border: 1px solid #f2c0bc;
+  border-radius: 9px;
+  padding: 9px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.security-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: rgba(76, 212, 163, 0.16);
+  color: #7ee8c1;
+  border: 1px solid rgba(76, 212, 163, 0.35);
+}
+
+.security-pill.warn {
+  background: rgba(254, 215, 130, 0.16);
+  color: #f6d083;
+  border-color: rgba(246, 208, 131, 0.35);
+}
+
+.security-pill.owner {
+  background: var(--gold-soft);
+  color: var(--primary);
+  border: 1px solid var(--gold-sand);
+}
+
+.branch-link-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--text-muted);
   margin-top: 2px;
+}
+
+.branch-link-row a {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.branch-link-row a:hover {
+  text-decoration: underline;
+}
+
+.sidebar-lock-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(228, 200, 145, 0.32);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fdfbf7;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sidebar-lock-btn:hover {
+  background: rgba(228, 200, 145, 0.16);
+}
+
+.owner-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #fbf3e3 0%, #f7ece6 100%);
+  border: 1px solid var(--gold-sand);
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 18px;
+}
+
+.export-tile.secure {
+  background: var(--dark);
+  border-color: var(--dark);
+  color: #fdfbf7;
+}
+
+.export-tile.secure .export-tile-desc {
+  color: rgba(253, 251, 247, 0.78);
+}
+
+.export-tile.secure .export-tile-icon {
+  background: rgba(228, 200, 145, 0.18);
+  color: var(--gold-sand);
 }
 
 .nav-list {

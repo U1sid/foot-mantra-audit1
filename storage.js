@@ -1,6 +1,6 @@
 /**
  * IndexedDB Storage & Utilities for Foot Mantra Audit
- * Stores shops, audits, settings, and compressed photos locally (hundreds of MB capacity).
+ * Stores shops, audits, security config, settings, and compressed photos locally.
  * Works 100% offline with zero backend cost.
  */
 const FMStorage = (() => {
@@ -57,11 +57,60 @@ const FMStorage = (() => {
         for (const shop of seed.shops) transaction.objectStore('shops').put(shop);
         for (const audit of seed.audits) transaction.objectStore('audits').put(audit);
         transaction.objectStore('meta').put({ key: 'initialized', value: true, at: new Date().toISOString() });
-        transaction.objectStore('meta').put({ key: 'settings', auditorName: 'Area Manager', targetShops: DEFAULT_TARGET_SHOPS });
+        transaction.objectStore('meta').put({
+          key: 'settings',
+          auditorName: 'Area Manager',
+          targetShops: DEFAULT_TARGET_SHOPS,
+          autoLockMinutes: 15
+        });
         transaction.oncomplete = resolve;
         transaction.onerror = () => reject(transaction.error);
       });
+    } else {
+      // Upgrade path: if older version only had the 1 sample Tambaram shop, gently add the other 9 official Chennai branches
+      const migrated = await tx('meta', 'readonly', (s) => s.get('chennai10_synced'));
+      if (!migrated) {
+        const existingShops = await getShops();
+        if (existingShops.length <= 1) {
+          await loadOfficialChennaiBranches(false);
+        }
+        await tx('meta', 'readwrite', (s) => s.put({ key: 'chennai10_synced', value: true, at: new Date().toISOString() }));
+      }
     }
+  }
+
+  async function loadOfficialChennaiBranches(overwriteExisting = false) {
+    const existing = await getShops();
+    const existingByName = new Map(existing.map((s) => [s.name.toLowerCase().trim(), s]));
+    const now = new Date().toISOString();
+    let added = 0;
+
+    for (const branch of OFFICIAL_CHENNAI_BRANCHES) {
+      const match = existing.find(
+        (s) => s.id === branch.id || s.name.toLowerCase().trim() === branch.name.toLowerCase().trim()
+      );
+      if (match && !overwriteExisting) {
+        // Fill missing official details without wiping manager edits
+        const updated = {
+          ...match,
+          phone: match.phone || branch.phone,
+          address: match.address || branch.address,
+          area: match.area || branch.area,
+          hours: match.hours || branch.hours,
+          sourceUrl: branch.sourceUrl
+        };
+        await saveShop(updated);
+      } else if (!existingByName.has(branch.name.toLowerCase().trim()) || overwriteExisting) {
+        await saveShop({
+          ...branch,
+          targetFrequency: 'Monthly',
+          createdAt: now,
+          isOfficialSeed: true
+        });
+        added++;
+      }
+    }
+    return added;
   }
 
   // Shops
@@ -78,16 +127,23 @@ const FMStorage = (() => {
   // Settings
   const getSettings = async () => {
     const s = await tx('meta', 'readonly', (st) => st.get('settings'));
-    return s || { key: 'settings', auditorName: 'Area Manager', targetShops: DEFAULT_TARGET_SHOPS };
+    return s || { key: 'settings', auditorName: 'Area Manager', targetShops: DEFAULT_TARGET_SHOPS, autoLockMinutes: 15 };
   };
   const saveSettings = (settings) => tx('meta', 'readwrite', (s) => s.put({ ...settings, key: 'settings' }));
+
+  // Security config (stores ONLY salted PBKDF2 hashes, never plain passwords)
+  const getSecurityConfig = async () => {
+    const c = await tx('meta', 'readonly', (st) => st.get('security'));
+    return c || { key: 'security', enabled: false, skipped: false, auditorHash: null, ownerHash: null };
+  };
+  const saveSecurityConfig = (cfg) => tx('meta', 'readwrite', (s) => s.put({ ...cfg, key: 'security' }));
 
   // Backup / Restore
   async function exportAllData() {
     const [shops, audits, settings] = await Promise.all([getShops(), getAudits(), getSettings()]);
     return {
       app: 'FootMantraAudit',
-      version: 1,
+      version: 2,
       exportedAt: new Date().toISOString(),
       settings,
       shops,
@@ -130,12 +186,12 @@ const FMStorage = (() => {
       transaction.objectStore('shops').clear();
       transaction.objectStore('audits').clear();
       transaction.objectStore('meta').put({ key: 'initialized', value: true, at: new Date().toISOString() });
+      transaction.objectStore('meta').put({ key: 'chennai10_synced', value: true, at: new Date().toISOString() });
       transaction.oncomplete = resolve;
       transaction.onerror = () => reject(transaction.error);
     });
   }
 
-  // Estimate storage used
   async function getStorageEstimate() {
     if (navigator.storage && navigator.storage.estimate) {
       try {
@@ -150,6 +206,7 @@ const FMStorage = (() => {
 
   return {
     initIfEmpty,
+    loadOfficialChennaiBranches,
     getShops,
     saveShop,
     deleteShop,
@@ -159,6 +216,8 @@ const FMStorage = (() => {
     deleteAudit,
     getSettings,
     saveSettings,
+    getSecurityConfig,
+    saveSecurityConfig,
     exportAllData,
     importAllData,
     clearAllData,
@@ -168,7 +227,6 @@ const FMStorage = (() => {
 
 /**
  * Compress an uploaded/captured image File into a crisp JPEG data URL.
- * Typical result: 80–160 KB (instead of 3–6 MB from mobile cameras).
  */
 function compressImageFile(file, maxWidth = 1280, quality = 0.74) {
   return new Promise((resolve, reject) => {
@@ -217,6 +275,10 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+function safeTelHref(phone) {
+  return 'tel:' + String(phone || '').replace(/[^\d+]/g, '');
 }
 
 function getCurrentMonth() {

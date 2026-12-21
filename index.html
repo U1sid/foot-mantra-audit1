@@ -3,29 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#1E4D40" />
-  <meta name="description" content="Foot Mantra – Monthly Area Manager Audit Checklist with issue photo capture, branch management, and shareable owner reports." />
-  <title>Foot Mantra – Area Manager Audit</title>
+  <meta name="theme-color" content="#2E2A39" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <meta name="description" content="Foot Mantra – Secure Monthly Area Manager Audit Checklist for all 10 Chennai branches with issue photo capture and encrypted owner reports." />
+  <title>Foot Mantra – Area Manager Audit (Chennai)</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
   <link rel="manifest" href="manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- Security Lock / First-Time Setup Screen -->
+  <div class="lock-screen" id="lockScreen" role="dialog" aria-modal="true" aria-label="Security Lock"></div>
+
   <div class="app-shell">
     <!-- Desktop Sidebar -->
     <aside class="sidebar">
       <div class="brand">
-        <div class="brand-mark" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 2C7.6 2 4 5.6 4 10c0 6 8 12 8 12s8-6 8-12c0-4.4-3.6-8-8-8z"/>
-            <path d="M9 10l2 2 4-4"/>
-          </svg>
+        <div class="brand-logo-pill">
+          <img src="assets/foot-mantra-logo.png" alt="Foot Mantra Logo" />
         </div>
-        <div>
-          <div class="brand-title">Foot Mantra</div>
-          <div class="brand-sub">Area Manager Audit</div>
+        <div class="brand-sub-row">
+          <div class="brand-sub">Audit Portal · Chennai</div>
+          <span class="security-pill" id="sidebarSecPill">Local</span>
         </div>
       </div>
 
@@ -36,7 +39,7 @@
         </button>
         <button class="nav-btn" data-nav="shops">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-          <span>My Shops</span>
+          <span>Chennai Shops (10)</span>
         </button>
         <button class="nav-btn" data-nav="audits">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
@@ -46,31 +49,38 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
           <span>Owner Report</span>
         </button>
+        <button class="nav-btn" data-action="open-security">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>Security &amp; Lock</span>
+        </button>
       </nav>
 
       <div class="sidebar-footer">
-        <div><span class="storage-dot"></span>Offline-Ready Local Storage</div>
-        <div id="sidebarStorageText" style="margin-top:4px;opacity:0.8;">All data stays free on your device.</div>
+        <div><span class="storage-dot"></span>Encrypted-Ready Local Vault</div>
+        <div id="sidebarStorageText" style="margin-top:4px;opacity:0.82;">10 Chennai branches · Offline-ready</div>
+        <button class="sidebar-lock-btn" id="sidebarLockBtn" data-action="lock-now" style="display:none;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>Lock Portal</span>
+        </button>
       </div>
     </aside>
 
     <!-- Mobile Top Bar -->
     <header class="mobile-topbar">
       <div class="mobile-brand">
-        <div class="brand-mark" style="width:34px;height:34px;border-radius:10px;" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 2C7.6 2 4 5.6 4 10c0 6 8 12 8 12s8-6 8-12c0-4.4-3.6-8-8-8z"/>
-            <path d="M9 10l2 2 4-4"/>
-          </svg>
+        <div class="brand-logo-pill compact">
+          <img src="assets/foot-mantra-logo.png" alt="Foot Mantra" />
         </div>
-        <div>
-          <div class="mobile-brand-title">Foot Mantra</div>
-          <div class="mobile-brand-sub">Area Manager Audit</div>
-        </div>
+        <div class="mobile-brand-sub" style="color:var(--gold-sand);font-weight:600;margin-left:4px;">Audit</div>
       </div>
-      <button class="btn btn-sm" id="mobileQuickAuditBtn" style="background:rgba(233,216,184,0.2);color:#fff6e6;border:1px solid rgba(233,216,184,0.35);">
-        + Audit
-      </button>
+      <div class="flex items-center gap-2">
+        <button class="btn btn-sm" id="mobileLockBtn" data-action="open-security" title="Security / Lock" style="background:rgba(255,255,255,0.1);color:#fdfbf7;border:1px solid rgba(228,200,145,0.3);padding:6px 9px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </button>
+        <button class="btn btn-sm" id="mobileQuickAuditBtn" style="background:var(--primary);color:#fff;border:1px solid var(--gold-sand);">
+          + Audit
+        </button>
+      </div>
     </header>
 
     <!-- Main Content -->
@@ -120,6 +130,7 @@
   <div class="toast-container" id="toastContainer"></div>
 
   <script src="data.js"></script>
+  <script src="security.js"></script>
   <script src="storage.js"></script>
   <script src="report.js"></script>
   <script src="app.js"></script>
