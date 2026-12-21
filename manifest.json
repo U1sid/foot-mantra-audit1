@@ -1,21 +1,16 @@
 {
   "name": "Foot Mantra – Area Manager Audit",
   "short_name": "FM Audit",
-  "description": "Secure monthly branch inspection checklist with issue photo capture and encrypted owner reports for Foot Mantra Chennai.",
+  "description": "Mobile-friendly monthly branch inspection checklist with issue photo capture and shareable owner reports for Foot Mantra.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#FDFBF7",
   "theme_color": "#2E2A39",
   "icons": [
     {
-      "src": "assets/favicon.png",
-      "sizes": "40x40",
-      "type": "image/png"
-    },
-    {
-      "src": "assets/foot-mantra-logo.png",
-      "sizes": "400x267",
-      "type": "image/png"
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%232E2A39'/%3E%3Crect x='22' y='22' width='148' height='148' rx='28' fill='%23FDFBF7' stroke='%23E4C891' stroke-width='6'/%3E%3Ctext x='96' y='94' font-family='sans-serif' font-size='44' font-weight='700' fill='%23692D1A' text-anchor='middle'%3EFM%3C/text%3E%3Ctext x='96' y='132' font-family='sans-serif' font-size='22' font-weight='600' fill='%23A9754D' text-anchor='middle'%3EAUDIT%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
     }
   ]
 }

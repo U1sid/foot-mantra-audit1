@@ -1,6 +1,6 @@
 /**
  * IndexedDB Storage & Utilities for Foot Mantra Audit
- * Stores shops, audits, security config, settings, and compressed photos locally.
+ * Stores shops, audits, settings, and compressed photos locally on your phone/device.
  * Works 100% offline with zero backend cost.
  */
 const FMStorage = (() => {
@@ -57,24 +57,19 @@ const FMStorage = (() => {
         for (const shop of seed.shops) transaction.objectStore('shops').put(shop);
         for (const audit of seed.audits) transaction.objectStore('audits').put(audit);
         transaction.objectStore('meta').put({ key: 'initialized', value: true, at: new Date().toISOString() });
-        transaction.objectStore('meta').put({
-          key: 'settings',
-          auditorName: 'Area Manager',
-          targetShops: DEFAULT_TARGET_SHOPS,
-          autoLockMinutes: 15
-        });
+        transaction.objectStore('meta').put({ key: 'chennai_seeded', value: true, at: new Date().toISOString() });
+        transaction.objectStore('meta').put({ key: 'settings', auditorName: 'Area Manager' });
         transaction.oncomplete = resolve;
         transaction.onerror = () => reject(transaction.error);
       });
     } else {
-      // Upgrade path: if older version only had the 1 sample Tambaram shop, gently add the other 9 official Chennai branches
-      const migrated = await tx('meta', 'readonly', (s) => s.get('chennai10_synced'));
+      const migrated = await tx('meta', 'readonly', (s) => s.get('chennai_seeded'));
       if (!migrated) {
         const existingShops = await getShops();
         if (existingShops.length <= 1) {
           await loadOfficialChennaiBranches(false);
         }
-        await tx('meta', 'readwrite', (s) => s.put({ key: 'chennai10_synced', value: true, at: new Date().toISOString() }));
+        await tx('meta', 'readwrite', (s) => s.put({ key: 'chennai_seeded', value: true, at: new Date().toISOString() }));
       }
     }
   }
@@ -90,16 +85,14 @@ const FMStorage = (() => {
         (s) => s.id === branch.id || s.name.toLowerCase().trim() === branch.name.toLowerCase().trim()
       );
       if (match && !overwriteExisting) {
-        // Fill missing official details without wiping manager edits
-        const updated = {
+        await saveShop({
           ...match,
           phone: match.phone || branch.phone,
           address: match.address || branch.address,
           area: match.area || branch.area,
           hours: match.hours || branch.hours,
           sourceUrl: branch.sourceUrl
-        };
-        await saveShop(updated);
+        });
       } else if (!existingByName.has(branch.name.toLowerCase().trim()) || overwriteExisting) {
         await saveShop({
           ...branch,
@@ -127,23 +120,16 @@ const FMStorage = (() => {
   // Settings
   const getSettings = async () => {
     const s = await tx('meta', 'readonly', (st) => st.get('settings'));
-    return s || { key: 'settings', auditorName: 'Area Manager', targetShops: DEFAULT_TARGET_SHOPS, autoLockMinutes: 15 };
+    return s || { key: 'settings', auditorName: 'Area Manager' };
   };
   const saveSettings = (settings) => tx('meta', 'readwrite', (s) => s.put({ ...settings, key: 'settings' }));
-
-  // Security config (stores ONLY salted PBKDF2 hashes, never plain passwords)
-  const getSecurityConfig = async () => {
-    const c = await tx('meta', 'readonly', (st) => st.get('security'));
-    return c || { key: 'security', enabled: false, skipped: false, auditorHash: null, ownerHash: null };
-  };
-  const saveSecurityConfig = (cfg) => tx('meta', 'readwrite', (s) => s.put({ ...cfg, key: 'security' }));
 
   // Backup / Restore
   async function exportAllData() {
     const [shops, audits, settings] = await Promise.all([getShops(), getAudits(), getSettings()]);
     return {
       app: 'FootMantraAudit',
-      version: 2,
+      version: 3,
       exportedAt: new Date().toISOString(),
       settings,
       shops,
@@ -186,7 +172,7 @@ const FMStorage = (() => {
       transaction.objectStore('shops').clear();
       transaction.objectStore('audits').clear();
       transaction.objectStore('meta').put({ key: 'initialized', value: true, at: new Date().toISOString() });
-      transaction.objectStore('meta').put({ key: 'chennai10_synced', value: true, at: new Date().toISOString() });
+      transaction.objectStore('meta').put({ key: 'chennai_seeded', value: true, at: new Date().toISOString() });
       transaction.oncomplete = resolve;
       transaction.onerror = () => reject(transaction.error);
     });
@@ -216,8 +202,6 @@ const FMStorage = (() => {
     deleteAudit,
     getSettings,
     saveSettings,
-    getSecurityConfig,
-    saveSecurityConfig,
     exportAllData,
     importAllData,
     clearAllData,
@@ -283,6 +267,22 @@ function safeTelHref(phone) {
 
 function getCurrentMonth() {
   const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
+/**
+ * December 2026 audit is already completed, so default to January 2027
+ * until January 2027 arrives (then automatically use the current calendar month).
+ */
+function getDefaultAuditMonth() {
+  const cur = getCurrentMonth();
+  return cur < '2027-01' ? '2027-01' : cur;
+}
+
+function shiftMonth(ym, delta) {
+  if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return getDefaultAuditMonth();
+  const [y, m] = ym.split('-').map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
 

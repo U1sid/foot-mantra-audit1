@@ -1,33 +1,16 @@
 /**
- * Foot Mantra – Branded & Encrypted Report Generator
+ * Foot Mantra – Branded Owner Report Generator
  * Official Theme: Espresso #692D1A · Plum Charcoal #2E2A39 · Gold Sand #E4C891 · Ivory #FDFBF7
  *
  * Exports:
- *  1. Standard Self-Contained Interactive Owner Report (.html)
- *  2. AES-256-GCM Password-Protected Owner Report (.html) — truly encrypted offline!
- *  3. Single-Branch Report (.html)
- *  4. WhatsApp Text Summary
- *  5. CSV / Excel Export
+ *  1. Self-Contained Interactive Owner Report (.html) with inline logo & zoomable photos
+ *  2. Single-Branch Report (.html)
+ *  3. WhatsApp Text Summary
+ *  4. CSV / Excel Export
  */
 const FMReport = (() => {
-  let cachedLogoDataUrl = null;
-
-  async function getLogoDataUrl() {
-    if (cachedLogoDataUrl !== null) return cachedLogoDataUrl;
-    try {
-      const res = await fetch('assets/foot-mantra-logo.png');
-      if (!res.ok) throw new Error('logo fetch failed');
-      const blob = await res.blob();
-      cachedLogoDataUrl = await new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = () => resolve('');
-        reader.readAsDataURL(blob);
-      });
-    } catch {
-      cachedLogoDataUrl = '';
-    }
-    return cachedLogoDataUrl;
+  function getLogo() {
+    return typeof FM_LOGO_DATA_URL === 'string' ? FM_LOGO_DATA_URL : '';
   }
 
   function buildReportPayload({ month, shops, audits, settings }) {
@@ -51,15 +34,13 @@ const FMReport = (() => {
       : null;
     const totalIssues = enriched.reduce((sum, a) => sum + a.stats.no, 0);
     const totalPhotos = enriched.reduce((sum, a) => sum + a.stats.photos, 0);
-    const totalShops = Math.max(shops.length, settings?.targetShops || DEFAULT_TARGET_SHOPS);
 
     return {
       month,
       monthLabel: formatMonthLabel(month),
       generatedAt: new Date().toLocaleString('en-IN'),
       auditorName: settings?.auditorName || 'Area Manager',
-      totalShops,
-      registeredShops: shops.length,
+      totalShops: shops.length,
       auditedCount: completed.length,
       draftCount: enriched.length - completed.length,
       avgScore,
@@ -67,7 +48,8 @@ const FMReport = (() => {
       totalPhotos,
       shops,
       audits: enriched,
-      sections: CHECKLIST_SECTIONS
+      sections: CHECKLIST_SECTIONS,
+      logo: getLogo()
     };
   }
 
@@ -75,38 +57,39 @@ const FMReport = (() => {
     return `
   *{box-sizing:border-box}
   body{margin:0;font-family:'Poppins',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#fdfbf7;color:#2e2a39;line-height:1.5}
-  .wrap{max-width:1080px;margin:0 auto;padding:24px 16px 48px}
-  header{background:linear-gradient(135deg,#2e2a39 0%,#4b2519 100%);color:#fdfbf7;border-radius:16px;padding:22px 24px;margin-bottom:20px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:center;border-bottom:3px solid #e4c891}
-  .h-brand{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-  .logo-box{background:#fdfbf7;padding:8px 14px;border-radius:12px;border:1px solid #e4c891;display:inline-flex;align-items:center}
-  .logo-box img{height:40px;width:auto;display:block}
-  header h1{margin:0;font-size:21px;letter-spacing:-0.01em;color:#fff}
-  header p{margin:3px 0 0;color:#e4c891;font-size:12.5px}
-  .print-btn{background:#e4c891;color:#2e2a39;border:none;padding:9px 16px;border-radius:9px;font-weight:700;cursor:pointer;font-size:13px}
-  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px}
-  .kpi{background:#fff;border:1px solid #e8dec9;border-radius:14px;padding:16px}
-  .kpi-l{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#827a84;font-weight:700}
-  .kpi-v{font-size:27px;font-weight:700;margin-top:4px;color:#2e2a39}
+  .wrap{max-width:1080px;margin:0 auto;padding:18px 14px 48px}
+  header{background:linear-gradient(135deg,#2e2a39 0%,#4b2519 100%);color:#fdfbf7;border-radius:16px;padding:18px 20px;margin-bottom:18px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;align-items:center;border-bottom:3px solid #e4c891}
+  .h-brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .logo-box{background:#fdfbf7;padding:7px 12px;border-radius:11px;border:1px solid #e4c891;display:inline-flex;align-items:center}
+  .logo-box img{height:38px;width:auto;display:block}
+  header h1{margin:0;font-size:19px;letter-spacing:-0.01em;color:#fff}
+  header p{margin:3px 0 0;color:#e4c891;font-size:12px}
+  .print-btn{background:#e4c891;color:#2e2a39;border:none;padding:9px 15px;border-radius:9px;font-weight:700;cursor:pointer;font-size:13px}
+  .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:18px}
+  @media(min-width:680px){.kpis{grid-template-columns:repeat(4,1fr);gap:12px}}
+  .kpi{background:#fff;border:1px solid #e8dec9;border-radius:14px;padding:14px}
+  .kpi-l{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:#827a84;font-weight:700}
+  .kpi-v{font-size:24px;font-weight:700;margin-top:4px;color:#2e2a39}
   .kpi-v.pass{color:#1b7f5c}.kpi-v.fail{color:#c82828}
-  .card{background:#fff;border:1px solid #e8dec9;border-radius:14px;margin-bottom:18px;overflow:hidden}
-  .card-h{padding:14px 18px;background:#f8f2e8;border-bottom:1px solid #e8dec9;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
-  .card-h h2{margin:0;font-size:15.5px;color:#692d1a}
-  .card-b{padding:16px 18px}
+  .card{background:#fff;border:1px solid #e8dec9;border-radius:14px;margin-bottom:16px;overflow:hidden}
+  .card-h{padding:13px 16px;background:#f8f2e8;border-bottom:1px solid #e8dec9;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+  .card-h h2{margin:0;font-size:15px;color:#692d1a}
+  .card-b{padding:14px 16px}
   .table-wrap{overflow-x:auto}
   table{width:100%;border-collapse:collapse;font-size:13px}
-  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #efe7d8}
-  th{font-size:11px;text-transform:uppercase;color:#827a84;background:#fbf7ef}
+  th,td{text-align:left;padding:9px 11px;border-bottom:1px solid #efe7d8}
+  th{font-size:11px;text-transform:uppercase;color:#827a84;background:#fbf7ef;white-space:nowrap}
   .badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700}
   .b-pass{background:#e6f5ee;color:#1b7f5c}.b-fail{background:#fdecec;color:#c82828}
   .b-warn{background:#fef4e4;color:#b4690e}.b-na{background:#efedf1;color:#615a68}
   .issue{border:1px solid #f0d0cd;border-left:4px solid #c82828;border-radius:10px;padding:12px 14px;margin-bottom:10px;background:#fff;break-inside:avoid}
   .comment{margin:6px 0 0;background:#fdecec;padding:7px 10px;border-radius:7px;font-size:12.5px;color:#8c1d1d}
   .photos{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-  .photos img{width:110px;height:110px;object-fit:cover;border-radius:8px;border:1px solid #d5c5a8;cursor:zoom-in}
-  .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
-  .tab{padding:7px 14px;border-radius:99px;border:1px solid #d5c5a8;background:#fff;font-size:12.5px;font-weight:600;cursor:pointer;color:#2e2a39}
+  .photos img{width:106px;height:106px;object-fit:cover;border-radius:8px;border:1px solid #d5c5a8;cursor:zoom-in}
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+  .tab{padding:7px 13px;border-radius:99px;border:1px solid #d5c5a8;background:#fff;font-size:12.5px;font-weight:600;cursor:pointer;color:#2e2a39}
   .tab.active{background:#692d1a;border-color:#692d1a;color:#fff}
-  .sigs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:14px}
+  .sigs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}
   .sig{border:1px solid #e8dec9;border-radius:10px;padding:12px;background:#f8f2e8}
   .sig img{max-height:70px;margin:6px 0;display:block}
   .lb{position:fixed;inset:0;background:rgba(20,16,24,.94);display:none;align-items:center;justify-content:center;flex-direction:column;padding:20px;z-index:99}
@@ -114,18 +97,10 @@ const FMReport = (() => {
   .lb img{max-width:94vw;max-height:80vh;border-radius:10px}
   .lb p{color:#fdfbf7;font-size:14px;margin-top:12px;text-align:center}
   .lb button{position:absolute;top:18px;right:18px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.15);color:#fff;font-size:22px;cursor:pointer}
-  .lock-overlay{position:fixed;inset:0;background:radial-gradient(circle at top,#4b2519 0%,#2e2a39 58%,#1d1924 100%);display:flex;align-items:center;justify-content:center;padding:20px;z-index:120}
-  .lock-box{width:100%;max-width:420px;background:#fdfbf7;border:1px solid #e4c891;border-radius:18px;padding:28px 24px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.45)}
-  .lock-box img{height:58px;margin:0 auto 14px;display:block}
-  .lock-box h2{margin:0 0 6px;color:#692d1a;font-size:19px}
-  .lock-box p{margin:0 0 18px;font-size:13px;color:#5a525f}
-  .lock-box input{width:100%;padding:11px 14px;border:1.5px solid #d5c5a8;border-radius:10px;font-size:14px;margin-bottom:10px;background:#fff;color:#2e2a39}
-  .lock-box button{width:100%;padding:11px 16px;border:none;border-radius:10px;background:#692d1a;color:#fff;font-size:14px;font-weight:700;cursor:pointer}
-  .lock-box .err{color:#c82828;font-size:12.5px;font-weight:600;margin:6px 0 0;min-height:18px}
-  .footer{text-align:center;color:#827a84;font-size:12px;margin-top:28px}
+  .footer{text-align:center;color:#827a84;font-size:12px;margin-top:24px}
   @media print{
     body{background:#fff}
-    .print-btn,.tabs,.lock-overlay{display:none!important}
+    .print-btn,.tabs{display:none!important}
     .card{break-inside:avoid}
     header{-webkit-print-color-adjust:exact;print-color-adjust:exact}
     .badge{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -214,7 +189,7 @@ function renderReport(REPORT){
     html += '</div></div></div>';
   });
 
-  html += '<div class="footer">Foot Mantra &bull; Confidential Internal Audit Report &bull; Tap any issue photo to zoom in</div>';
+  html += '<div class="footer">Foot Mantra &bull; Monthly Area Manager Audit Report &bull; Tap any issue photo to zoom in</div>';
   const root = document.getElementById('root');
   root.innerHTML = html;
   window.__CURRENT_REPORT = REPORT;
@@ -228,9 +203,8 @@ document.getElementById('root').addEventListener('click', function(e) {
 });`;
   }
 
-  function generateOwnerReportHTML(ctx, logoDataUrl = '') {
+  function generateOwnerReportHTML(ctx) {
     const data = buildReportPayload(ctx);
-    data.logo = logoDataUrl;
     const payload = JSON.stringify(data).replace(/</g, '\\u003c');
 
     return `<!DOCTYPE html>
@@ -238,7 +212,6 @@ document.getElementById('root').addEventListener('click', function(e) {
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="referrer" content="no-referrer" />
 <title>Foot Mantra – Monthly Audit Report (${escapeHtml(data.monthLabel)})</title>
 <style>${sharedStyles()}</style>
 </head>
@@ -257,100 +230,18 @@ renderReport(${payload});
 </html>`;
   }
 
-  async function generateProtectedOwnerReportHTML(ctx, password) {
-    if (!password || password.length < 4) {
-      throw new Error('Password must be at least 4 characters.');
-    }
-    const logo = await getLogoDataUrl();
-    const data = buildReportPayload(ctx);
-    data.logo = logo;
-    const encrypted = await FMSecurity.encryptString(JSON.stringify(data), password);
-    const encJson = JSON.stringify(encrypted).replace(/</g, '\\u003c');
-    const safeLogo = logo || '';
-
-    return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="referrer" content="no-referrer" />
-<title>Foot Mantra – Protected Audit Report (${escapeHtml(data.monthLabel)})</title>
-<style>${sharedStyles()}</style>
-</head>
-<body>
-<div class="lock-overlay" id="lockOverlay">
-  <form class="lock-box" id="unlockForm">
-    ${safeLogo ? `<img src="${safeLogo}" alt="Foot Mantra" />` : '<h2 style="margin-bottom:10px">FOOT MANTRA</h2>'}
-    <h2>Confidential Audit Report</h2>
-    <p>${escapeHtml(data.monthLabel)} &bull; AES-256 Encrypted.<br/>Enter the password shared with you to view.</p>
-    <input type="password" id="pwd" placeholder="Enter report password" autocomplete="off" required />
-    <button type="submit" id="unlockBtn">Unlock Report</button>
-    <div class="err" id="errMsg"></div>
-  </form>
-</div>
-<div class="wrap" id="root" style="display:none"></div>
-<div class="lb" id="lb" onclick="if(event.target===this)this.classList.remove('open')">
-  <button onclick="document.getElementById('lb').classList.remove('open')">&times;</button>
-  <img id="lbImg" src="" alt="" />
-  <p id="lbCap"></p>
-</div>
-<script>
-const ENCRYPTED = ${encJson};
-function fromB64(b){const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u;}
-async function decryptPayload(env, pwd){
-  const enc=new TextEncoder();
-  const km=await crypto.subtle.importKey('raw',enc.encode(pwd),{name:'PBKDF2'},false,['deriveKey']);
-  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:fromB64(env.salt),iterations:env.iters||120000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
-  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:fromB64(env.iv)},key,fromB64(env.data));
-  return JSON.parse(new TextDecoder().decode(plain));
-}
-${rendererScript()}
-document.getElementById('unlockForm').addEventListener('submit', async function(e){
-  e.preventDefault();
-  const pwd = document.getElementById('pwd').value;
-  const btn = document.getElementById('unlockBtn');
-  const err = document.getElementById('errMsg');
-  err.textContent = '';
-  btn.disabled = true;
-  btn.textContent = 'Decrypting...';
-  try {
-    const data = await decryptPayload(ENCRYPTED, pwd);
-    document.getElementById('lockOverlay').style.display = 'none';
-    document.getElementById('root').style.display = 'block';
-    renderReport(data);
-  } catch (ex) {
-    err.textContent = 'Wrong password. Please try again.';
-    btn.disabled = false;
-    btn.textContent = 'Unlock Report';
-  }
-});
-</script>
-</body>
-</html>`;
-  }
-
-  async function downloadOwnerHTML(ctx) {
-    const logo = await getLogoDataUrl();
-    const html = generateOwnerReportHTML(ctx, logo);
+  function downloadOwnerHTML(ctx) {
+    const html = generateOwnerReportHTML(ctx);
     downloadBlob(html, `FootMantra-Owner-Report-${ctx.month}.html`, 'text/html;charset=utf-8');
   }
 
-  async function downloadProtectedOwnerHTML(ctx, password) {
-    const html = await generateProtectedOwnerReportHTML(ctx, password);
-    downloadBlob(html, `FootMantra-PROTECTED-Report-${ctx.month}.html`, 'text/html;charset=utf-8');
-  }
-
-  async function downloadSingleAuditHTML(audit, shop, settings) {
-    const logo = await getLogoDataUrl();
-    const html = generateOwnerReportHTML(
-      {
-        month: audit.month,
-        shops: shop ? [shop] : [{ id: audit.shopId, name: audit.shopName }],
-        audits: [audit],
-        settings: { ...settings, targetShops: 1 }
-      },
-      logo
-    );
+  function downloadSingleAuditHTML(audit, shop, settings) {
+    const html = generateOwnerReportHTML({
+      month: audit.month,
+      shops: shop ? [shop] : [{ id: audit.shopId, name: audit.shopName }],
+      audits: [audit],
+      settings
+    });
     const safeName = (shop?.name || audit.shopName || 'branch').replace(/[^a-z0-9]+/gi, '-');
     downloadBlob(html, `FootMantra-Audit-${safeName}-${audit.date || audit.month}.html`, 'text/html;charset=utf-8');
   }
@@ -367,7 +258,7 @@ document.getElementById('unlockForm').addEventListener('submit', async function(
     const totalIssues = enriched.reduce((s, a) => s + a.stats.no, 0);
 
     const lines = [
-      `*Foot Mantra – Monthly Audit Report (Chennai)*`,
+      `*Foot Mantra – Monthly Audit Report*`,
       `Month: ${formatMonthLabel(month)}`,
       `Branches Audited: ${enriched.filter((a) => a.status === 'completed').length}/${shops.length}`,
       `Avg Compliance: ${avgScore !== null ? avgScore + '%' : '—'}`,
@@ -393,7 +284,7 @@ document.getElementById('unlockForm').addEventListener('submit', async function(
       lines.push('', `Pending branches: ${pending.map((s) => s.name).join(', ')}`);
     }
 
-    lines.push('', '_Password-protected full report with issue photos shared separately._');
+    lines.push('', '_Full report with issue photos attached separately._');
     return lines.join('\n');
   }
 
@@ -431,9 +322,7 @@ document.getElementById('unlockForm').addEventListener('submit', async function(
 
   return {
     generateOwnerReportHTML,
-    generateProtectedOwnerReportHTML,
     downloadOwnerHTML,
-    downloadProtectedOwnerHTML,
     downloadSingleAuditHTML,
     generateWhatsAppSummary,
     downloadCSV

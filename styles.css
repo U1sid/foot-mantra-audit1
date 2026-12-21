@@ -898,11 +898,30 @@ a {
 .month-picker {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 2px;
   background: var(--surface);
   border: 1px solid var(--border-strong);
   border-radius: 10px;
-  padding: 4px 10px;
+  padding: 3px 4px;
+}
+
+.month-nav-btn {
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--primary);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.month-nav-btn:hover {
+  background: var(--primary-soft);
 }
 
 .month-picker input[type="month"] {
@@ -911,8 +930,9 @@ a {
   font-weight: 600;
   font-size: 13.5px;
   color: var(--text);
-  padding: 4px 2px;
+  padding: 4px 4px;
   cursor: pointer;
+  min-width: 128px;
 }
 
 .month-picker input[type="month"]:focus {

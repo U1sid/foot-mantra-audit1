@@ -1,46 +1,30 @@
-# Foot Mantra – Area Manager Audit Portal (Chennai)
+# Foot Mantra – Area Manager Audit App
 
-A **100% free**, mobile-friendly inspection checklist web app branded with the **official Foot Mantra theme & logo** from [footmantra.in](https://footmantra.in/), pre-loaded with all **10 distinct Chennai branches**, issue photo capture, passcode lock, and **AES-256-GCM encrypted Owner Reports**.
+A **100% free**, **mobile-first** inspection checklist web app branded with the **official Foot Mantra theme & logo** from [footmantra.in](https://footmantra.in/) — ready for **GitHub Pages** with **zero extra folders needed**.
 
-## Included Chennai Branches (from footmantra.in)
+## Features
 
-1. **FM-01 — Tambaram** (West Tambaram · `+91-8870088039`)
-2. **FM-02 — Adyar** (Gandhi Nagar · `+91-8939400005`)
-3. **FM-03 — Alwarpet / Teynampet** (Eldams Rd · `+91-8939455556`)
-4. **FM-04 — Anna Nagar / Mogappair / Padi** (Anna Nagar West Ext · `+91-8939459233`)
-5. **FM-05 — Guindy (Uptown @ Kathipara – 24/7)** (Urban Square · `+91-8939400055`)
-6. **FM-06 — Nungambakkam** (Nungambakkam High Rd · `+91-8939400098`)
-7. **FM-07 — Perumbakkam** (Hospital Rd · `+91-8939455506`)
-8. **FM-08 — Porur** (Sakthi Nagar · `+91-8939400010`)
-9. **FM-09 — Vadapalani** (Arcot Rd · `+91-8939400016`)
-10. **FM-10 — Velachery** (Velachery Bypass Rd · `+91-8939400008`)
+- **Starts on January 2027** (December 2026 Tambaram audit record is saved in History; tap `‹` / `›` arrows to switch months anytime on your phone).
+- **Add / Edit / Delete Unlimited Shops** — Pre-loaded with the 10 official Chennai branches from `footmantra.in` as a starting list, and you can add or remove as many shops as you need (no fixed limit).
+- **Logo Built Right In (`logo.js`)** — Inline base64 PNG logo so it always loads on GitHub Pages and inside offline Owner Reports without needing an `assets/` folder.
+- **Mobile-First Audit Checklist (8 Sections, 45 Items)** — Big touch-friendly `Yes` / `No` / `N/A` buttons, **All Yes** quick action per section, rear camera **Take Photo** + **Upload Gallery** when marking **No**, and touch **Signature Pads**.
+- **Easy Owner Sharing**:
+  - **Download Owner Report (.html)** — Single offline interactive report with logo, branch scores, issue comments, zoomable photos, and signatures.
+  - **Share WhatsApp Summary** — Ready-made summary text for WhatsApp.
+  - **Print / Save PDF** & **Export Excel / CSV**.
+  - **Backup / Restore JSON**.
 
-*(You can still add, edit, or delete branches anytime inside **Chennai Shops (10)**.)*
+## Files to Upload to GitHub (Flat — No Subfolders!)
 
-## Security Features Included
-
-- **Passcode Portal Lock (PBKDF2-SHA256, 120,000 iterations + random salt)** — No plain-text passwords stored anywhere in code or GitHub.
-- **Two Access Roles**:
-  - **Auditor Passcode** — Full edit access (conduct audits, capture photos, manage shops).
-  - **Owner Passcode (Optional)** — **Read-Only View** (inspect scores, photos, signatures, and reports without accidental edits).
-- **Brute-Force Cooldown & Auto-Lock** — 30s lockout after 5 wrong attempts + configurable idle auto-lock (5 / 15 / 30 min).
-- **Strict Content Security Policy (CSP)** & `no-referrer` meta headers + full HTML escaping against XSS.
-- **AES-256-GCM Encrypted Owner Report (`.html`)** — Password-locks the entire standalone HTML report (including photos & signatures). Even if forwarded on WhatsApp or Email, nobody can read it without the password!
-- **AES-256 Encrypted Backup JSON** — Keep your backups protected too.
-
-> **Honest Security Note:** GitHub Pages is static hosting, so data stays locally in the device browser (`IndexedDB`) — not on a shared server. That keeps your client's data private from the public internet. To share securely with the owner on another device, send the **Encrypted Owner Report (`.html`)** and share the password separately (e.g., via phone call or SMS).
-
-## Upload to GitHub Pages (Important: Include `assets/`!)
-
-When uploading to your GitHub repository, include **all** files **and** the `assets/` folder:
+Just upload these **9 files** straight into your `foot-mantra-audit` repo root:
 - `index.html`
 - `styles.css`
+- `logo.js`
 - `data.js`
-- `security.js`
 - `storage.js`
 - `report.js`
 - `app.js`
 - `manifest.json`
 - `README.md`
-- `assets/foot-mantra-logo.png`
-- `assets/favicon.png`
+
+*(You can delete the old `security.js` and `assets/` folder from GitHub if you uploaded them earlier — they are no longer needed!)*

@@ -116,7 +116,6 @@ const ALL_CHECKLIST_ITEMS = CHECKLIST_SECTIONS.flatMap((section) =>
 );
 
 const TOTAL_CHECKLIST_COUNT = ALL_CHECKLIST_ITEMS.length; // 45
-const DEFAULT_TARGET_SHOPS = 10;
 
 /**
  * All 10 distinct Chennai Foot Mantra branches sourced from https://footmantra.in/
@@ -237,8 +236,10 @@ const OFFICIAL_CHENNAI_BRANCHES = [
 
 function createSeedData() {
   const now = new Date();
-  const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-  const sampleDate = `${currentMonth}-06`;
+  // December 2026 audit is completed (matching uploaded Tambaram form dated 06/12/26);
+  // app opens on January 2027 for the next audit cycle.
+  const sampleMonth = '2026-12';
+  const sampleDate = '2026-12-06';
 
   const shops = OFFICIAL_CHENNAI_BRANCHES.map((b) => ({
     ...b,
@@ -271,11 +272,11 @@ function createSeedData() {
     id: 'audit_tambaram_sample',
     shopId: 'shop_fm_tambaram',
     shopName: 'Tambaram',
-    month: currentMonth,
+    month: sampleMonth,
     date: sampleDate,
     status: 'completed',
     responses,
-    overallNotes: 'Sample audit imported from your uploaded Foot Mantra checklist (Tambaram). Edit or delete this anytime.',
+    overallNotes: 'December 2026 audit record imported from your uploaded Foot Mantra checklist (Tambaram).',
     auditorName: 'Area Manager',
     auditorDate: sampleDate,
     auditorSignature: '',
